@@ -4,14 +4,17 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Sówka uczy</title>
-<meta name="claude:search" content="Sówka uczy to aplikacja do nauki dla dzieci z klas 1–3 szkoły podstawowej. Dziecko wybiera klasę i ćwiczy matematykę (dodawanie, odejmowanie, mnożenie, dzielenie), język polski (litery, sylaby, alfabet, ó/u, rz/ż, ch/h, wielka litera, części mowy, czytanie ze zrozumieniem) i słówka angielskie z obrazkami. Polecenia można odsłuchać na głos, a rodzic ma osobny ekran z postępami. Granatowo-niebieska szkolna gra z sową, gwiazdkami i dużymi kafelkami.">
+<meta name="claude:search" content="Sówka uczy to aplikacja do nauki dla dzieci z klas 1–3 szkoły podstawowej. Dziecko wybiera klasę i poziom trudności (łatwy, średni, trudny) i ćwiczy matematykę (dodawanie, odejmowanie, mnożenie, dzielenie), język polski (litery, sylaby, alfabet, ó/u, rz/ż, ch/h, wielka litera, części mowy, czytanie ze zrozumieniem) i słówka angielskie z obrazkami. Polecenia można odsłuchać na głos, a rodzic ma osobny ekran z postępami. Granatowo-niebieska szkolna gra z sową, gwiazdkami i dużymi kafelkami.">
 <meta name="theme-color" content="#13265f">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon.svg">
 <link rel="apple-touch-icon" href="icon-192.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="preload" href="fonts/baloo2-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/baloo2-latin-ext.woff2" as="font" type="font/woff2" crossorigin>
 <style>
+/* Baloo 2 (licencja OFL, fonts/OFL.txt) – pliki w aplikacji, działają offline; ma wszystkie polskie litery w każdej grubości */
+@font-face{font-family:"Baloo 2";font-style:normal;font-weight:400 800;font-display:swap;src:url(fonts/baloo2-latin.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Baloo 2";font-style:normal;font-weight:400 800;font-display:swap;src:url(fonts/baloo2-latin-ext.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF}
 :root{color-scheme:light dark;
 --bg:light-dark(#eef4fd,#0a1430);--card:light-dark(#ffffff,#15265a);--tile:light-dark(#dcebff,#1a2f6b);
 --ink:light-dark(#0f1f4d,#eef3ff);--soft:light-dark(#475883,#b3c1e8);--line:light-dark(#b6cdf3,#2c4388);
@@ -19,7 +22,7 @@
 --navy:#13265f;--blue:#2563eb;--acc:#ffb400;--accd:#c98a00;--ok:#15934a;--bad:#e5484d}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.45 Fredoka,"Segoe UI",system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.45 "Baloo 2","Segoe UI",system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
 button{font:inherit;color:inherit;cursor:pointer;border:0;border-radius:20px;min-height:48px}
 button:disabled{opacity:.45;cursor:default}
 button:focus-visible,input:focus-visible{outline:4px solid var(--acc);outline-offset:3px}
@@ -57,7 +60,7 @@ h2 i{font-style:normal;background:var(--navy);color:#fff;border-radius:12px;widt
 .dots i{width:16px;height:16px;border-radius:50%;background:var(--line)}
 .dots i.g{background:var(--ok)}.dots i.r{background:var(--bad)}.dots i.n{outline:3px solid var(--acc)}
 .q{position:relative;background:var(--card);border:2px solid var(--line);border-radius:28px;padding:22px 14px;text-align:center}
-.ex{font-size:clamp(44px,13vw,76px);font-weight:700;line-height:1.1;white-space:nowrap}
+.ex{font-size:clamp(44px,13vw,76px);font-weight:700;line-height:1.1;white-space:nowrap}.ex.long{font-size:clamp(34px,10.5vw,70px)}
 .wd{font-size:clamp(34px,10vw,60px);font-weight:700;line-height:1.15;overflow-wrap:anywhere}
 .box{display:inline-block;min-width:1.1em;border-bottom:6px solid var(--acc);color:var(--icon)}
 .ask{color:var(--soft);font-size:19px;margin:0 44px 6px}
@@ -121,6 +124,20 @@ html:not(.vpl) .spk.pl,html:not(.ven) .spk.en{display:none!important}
 .conf{background:var(--card);border:3px solid var(--bad);border-radius:20px;padding:14px 16px;margin-top:12px;text-align:center}
 .vsel{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-weight:600}.vsel select{font:inherit;font-size:16px;min-height:48px;max-width:100%;padding:0 10px;border-radius:14px;border:2px solid var(--line);background:var(--tile);color:var(--ink)}
 .danger{background:var(--bad);color:#fff;font-weight:700;padding:0 18px}
+/* poziom trudności */
+.lvbox{max-width:680px;margin:6px auto 10px}
+.lvcap{margin:0 0 6px;text-align:center;font-weight:600;color:var(--soft);font-size:15px}
+.lvl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.lvb{background:var(--card);border:2px solid var(--line);box-shadow:0 4px 0 var(--line);min-height:66px;padding:6px 4px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-weight:700;font-size:18px;line-height:1.1}
+.lvb span{font-size:24px;line-height:1}
+.lvb.on{background:var(--blue);border-color:var(--blue);color:#fff;box-shadow:0 4px 0 #173a96}
+.lvb:active{transform:translateY(2px);box-shadow:0 2px 0 var(--line)}
+.lvtag{display:flex;justify-content:center;max-width:680px;margin:0 auto}
+.lvtag span{background:var(--card);border:2px solid var(--line);border-radius:99px;padding:2px 14px;font-weight:600;font-size:15px;white-space:nowrap}
+.opts.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+.tform{max-width:680px;margin:16px auto 0}
+.tin{font:inherit;font-size:30px;font-weight:700;width:100%;text-align:center;padding:10px;border-radius:20px;border:3px solid var(--line);background:var(--card);color:var(--ink)}
+.tin.good{border-color:var(--ok);color:var(--ok)}.tin.bad{border-color:var(--bad);color:var(--bad)}
 @media(prefers-reduced-motion:no-preference){.pop{animation:pop .35s ease}@keyframes pop{from{transform:scale(.85);opacity:.3}}}
 @media(max-width:480px){.hero{grid-template-columns:minmax(0,.8fr) minmax(0,1.3fr)}.bubble{font-size:16px;padding:12px 14px}.tile{height:150px}}
 </style>
@@ -156,7 +173,13 @@ const MATH=[
  {id:'add',n:'Dodawanie',s:'+',k:1},{id:'sub',n:'Odejmowanie',s:'−',k:1},
  {id:'mul',n:'Mnożenie',s:'×',k:2},{id:'div',n:'Dzielenie',s:':',k:2},{id:'mix',n:'Wszystko naraz',s:'?',k:1}];
 const SAYOP={'+':'dodać','−':'odjąć','×':'razy',':':'podzielić przez'};
-const RANGE={1:'dodawanie i odejmowanie do 20',2:'dodawanie i odejmowanie do 100, mnożenie i dzielenie do 30',3:'dodawanie i odejmowanie do 1000, tabliczkę mnożenia do 100'};
+const RANGE={
+ 1:{1:'dodawanie i odejmowanie do 10',2:'dodawanie i odejmowanie do 20',3:'działania do 20 z przekroczeniem progu i z okienkiem'},
+ 2:{1:'dodawanie i odejmowanie do 50, mnożenie i dzielenie do 20',2:'dodawanie i odejmowanie do 100, mnożenie i dzielenie do 30',3:'działania do 100 z przekroczeniem progu, mnożenie i dzielenie do 50'},
+ 3:{1:'dodawanie i odejmowanie do 100, tabliczkę mnożenia do 50',2:'dodawanie i odejmowanie do 1000, tabliczkę mnożenia do 100',3:'działania do 1000 z przekroczeniem progu, dzielenie z resztą i działania z okienkiem'}};
+/* poziomy trudności: 1 łatwy, 2 średni (dawny jedyny poziom), 3 trudny */
+const LVN={1:'Łatwy',2:'Średni',3:'Trudny'},LVI={1:'🙂',2:'😎',3:'🔥'};
+const sfx=l=>l==2?'':'@'+l; // średni ma stare klucze – dawne gwiazdki i statystyki dalej działają
 
 /* ---------- JĘZYK POLSKI ---------- */
 const PL=[
@@ -221,7 +244,14 @@ const READ=`1|Ala ma kota. Kot jest rudy.|Jaki jest kot?|rudy|czarny;biały;szar
 3|Na lekcji przyrody dzieci posadziły w ogródku szkolnym marchewkę, rzodkiewkę i sałatę. Pani powiedziała, że warzywa trzeba regularnie podlewać.|Co posadziły dzieci?|marchewkę, rzodkiewkę i sałatę|ziemniaki, ogórki i paprykę;buraki, kapustę i cebulę;pomidory, groszek i fasolę
 3|Staś patrzył przez okno na ulicę. Każdy przechodzień trzymał otwarty parasol, a na chodniku pojawiały się kałuże.|Jaka była pogoda?|padał deszcz|świeciło słońce;padał śnieg;było bezchmurnie
 3|Iga wróciła ze szkoły przemoczona. Zapomniała rano zabrać parasol, choć mama jej przypominała.|Dlaczego Iga była przemoczona?|bo nie wzięła parasola|bo wpadła do kałuży;bo pływała w basenie;bo myła rower
-3|Dziadek Józek jest pszczelarzem. Latem zbiera miód z uli i rozlewa go do słoików. Zimą pszczoły śpią w ulach.|Czym zajmuje się dziadek Józek?|hodowlą pszczół|łowieniem ryb;pieczeniem chleba;naprawą rowerów`
+3|Dziadek Józek jest pszczelarzem. Latem zbiera miód z uli i rozlewa go do słoików. Zimą pszczoły śpią w ulach.|Czym zajmuje się dziadek Józek?|hodowlą pszczół|łowieniem ryb;pieczeniem chleba;naprawą rowerów
+4|Antek z tatą zbudowali budkę dla ptaków. Pomalowali ją na zielono, żeby nie rzucała się w oczy wśród liści. Po tygodniu zamieszkały w niej sikorki.|Dlaczego budka była zielona?|żeby była mniej widoczna wśród liści|bo Antek lubi zielony kolor;bo zabrakło innej farby;żeby przyciągnęła wróble
+4|W bibliotece szkolnej książkę trzeba oddać po dwóch tygodniach. Zuzia wypożyczyła książkę o dinozaurach pierwszego marca.|Do kiedy Zuzia powinna oddać książkę?|do piętnastego marca|do końca marca;do pierwszego kwietnia;do drugiego marca
+4|Franek miał w skarbonce 20 złotych. Za 8 złotych kupił farby, a resztę pieniędzy oddał na schronisko dla zwierząt.|Ile złotych Franek oddał na schronisko?|12 złotych|8 złotych;20 złotych;28 złotych
+4|Kiedy Ola wróciła z wakacji, jej kwiatek na parapecie był zwiędnięty. Sąsiadka, która miała go podlewać, wyjechała do sanatorium.|Dlaczego kwiatek zwiędnął?|bo nikt go nie podlewał|bo stał w cieniu;bo było za zimno;bo Ola podlewała go za często
+4|Klasa 3a głosowała, dokąd pojechać na wycieczkę. Do zoo chciało jechać 12 dzieci, do muzeum 7, a do parku linowego 9.|Które miejsce wygrało głosowanie?|zoo|muzeum;park linowy;kino
+4|Paweł zapisywał temperaturę za oknem. W poniedziałek były 2 stopnie, we wtorek 5, a w środę spadł śnieg i termometr pokazał 3 stopnie poniżej zera.|Którego dnia było najzimniej?|w środę|w poniedziałek;we wtorek;w czwartek
+4|Mrówki to bardzo pracowite owady. Potrafią unieść ciężar wiele razy większy od siebie. Żyją w mrowiskach, w których każda mrówka ma swoje zadanie.|Co potrafią mrówki?|unieść coś cięższego od siebie|latać bardzo wysoko;budować gniazda na drzewach;żyć samotnie`
  .split('\n').map(l=>{const[k,t,q,a,w]=l.split('|');return{k:+k,t,q,a,w:w.split(';')}});
 
 /* ---------- pamięć ---------- */
@@ -229,6 +259,8 @@ const store={get(k,d){try{const v=localStorage.getItem('sowka-'+k);return v?JSON
  set(k,v){try{localStorage.setItem('sowka-'+k,JSON.stringify(v))}catch(e){}},
  del(k){try{localStorage.removeItem('sowka-'+k)}catch(e){}}};
 let cls=store.get('cls',0), stars=store.get('stars',{}), LOG=store.get('log',{}), DAYS=store.get('days',[]), AUTO=store.get('auto',false);
+let LVL=store.get('lvl',{});if(!LVL||typeof LVL!='object'||Array.isArray(LVL))LVL={};
+const lv=()=>[1,2,3].includes(LVL[cls])?LVL[cls]:2;
 let G=null, cardIx=0, cardCat=null, parentOk=false, gateQ=null, backTo='home';
 
 /* ---------- pomocnicze ---------- */
@@ -288,10 +320,10 @@ else if(canSpeak)try{voices();speechSynthesis.addEventListener('voiceschanged',v
 function logAns(key,ok){const L=LOG[key]||(LOG[key]={n:0,ok:0,q:0,last:0});L.n++;if(ok)L.ok++;L.last=Date.now();
  const d=dayStr(new Date());if(!DAYS.includes(d)){DAYS.push(d);DAYS=DAYS.slice(-120);store.set('days',DAYS)}store.set('log',LOG)}
 function streak(){const s=new Set(DAYS);const d=new Date();if(!s.has(dayStr(d)))d.setDate(d.getDate()-1);let n=0;while(s.has(dayStr(d))){n++;d.setDate(d.getDate()-1)}return n}
-function topic(key){const p=key.split('-'),c=p[0];
- if(p[1]=='en'){const x=VOC.find(v=>v.id==p[2]);return{sec:'Angielski',name:x?x.n:p[2],c}}
- if(p[1]=='pl'){const x=PL.find(v=>v.id==p[2]);return{sec:'Język polski',name:x?(c==1&&x.n1?x.n1:x.n):p[2],c}}
- const x=MATH.find(v=>v.id==p[1]);return{sec:'Matematyka',name:x?x.n:p[1],c}}
+function topic(key){const[base,l]=key.split('@'),p=base.split('-'),c=p[0],lv=[1,3].includes(+l)?+l:2; // bez "@" = stare dane = średni
+ if(p[1]=='en'){const x=VOC.find(v=>v.id==p[2]);return{sec:'Angielski',name:x?x.n:p[2],c,lv}}
+ if(p[1]=='pl'){const x=PL.find(v=>v.id==p[2]);return{sec:'Język polski',name:x?(c==1&&x.n1?x.n1:x.n):p[2],c,lv}}
+ const x=MATH.find(v=>v.id==p[1]);return{sec:'Matematyka',name:x?x.n:p[1],c,lv}}
 
 function head(title,back){$('#top').innerHTML=(back?`<button class="back" data-go="${back}">← Wróć</button>`:'')+`<h1 title="${title}">${title}</h1>`+(cls?`<span class="chip">★ ${total()}</span>`:'');fitHead()}
 /* długi tytuł: zmniejszaj czcionkę, aż zmieści się w jednej linii (min. 18px; najdłuższe tematy mają krótszą nazwę w nagłówku) */
@@ -309,11 +341,12 @@ function home(){head('Sówka uczy');backTo='home';app.innerHTML=`<div class="her
  ${links()}<p class="foot">Zadania dobrane do programu klas 1–3 szkoły podstawowej.</p>`}
 
 function menu(){head('Klasa '+cls,'home');backTo='menu';
- const m=MATH.filter(x=>x.k<=cls), p=PL.filter(x=>x.k<=cls), v=VOC.filter(x=>x.k<=cls);
- app.innerHTML=`<div class="hero">${OWL}<div class="bubble pop">W klasie ${cls} ćwiczymy matematykę (${RANGE[cls]}), polski i angielski. Wybierz zadanie!</div></div>
- <h2><i>+</i>Matematyka</h2><div class="grid">${m.map(x=>tile(`data-math="${x.id}"`,x.s,0,x.n,stars[cls+'-'+x.id])).join('')}</div>
- <h2><i>Aa</i>Język polski</h2><div class="grid">${p.map(x=>tile(`data-pl="${x.id}"`,x.i,!x.e,nm(x),stars[cls+'-pl-'+x.id])).join('')}</div>
- <h2><i>EN</i>Angielski</h2><div class="grid">${v.map(x=>tile(`data-cat="${x.id}"`,pic(x.w[0].p),0,x.n,stars[cls+'-en-'+x.id])).join('')}</div>
+ const m=MATH.filter(x=>x.k<=cls), p=PL.filter(x=>x.k<=cls), v=VOC.filter(x=>x.k<=cls), L=lv(), s=sfx(L);
+ app.innerHTML=`<div class="lvbox"><p class="lvcap" id="lvcap">Poziom trudności</p><div class="lvl" role="group" aria-labelledby="lvcap">${[1,2,3].map(n=>`<button class="lvb${n==L?' on':''}" data-lv="${n}" aria-pressed="${n==L}"><span aria-hidden="true">${LVI[n]}</span>${LVN[n]}</button>`).join('')}</div></div>
+ <div class="hero">${OWL}<div class="bubble pop">W klasie ${cls} na poziomie <b>${LVN[L].toLowerCase()}m</b> ćwiczymy matematykę (${RANGE[cls][L]}), polski i angielski. Wybierz zadanie!</div></div>
+ <h2><i>+</i>Matematyka</h2><div class="grid">${m.map(x=>tile(`data-math="${x.id}"`,x.s,0,x.n,stars[cls+'-'+x.id+s])).join('')}</div>
+ <h2><i>Aa</i>Język polski</h2><div class="grid">${p.map(x=>tile(`data-pl="${x.id}"`,x.i,!x.e,nm(x),stars[cls+'-pl-'+x.id+s])).join('')}</div>
+ <h2><i>EN</i>Angielski</h2><div class="grid">${v.map(x=>tile(`data-cat="${x.id}"`,pic(x.w[0].p),0,x.n,stars[cls+'-en-'+x.id+s])).join('')}</div>
  ${links()}<p class="foot">Gwiazdki: 9–10 dobrych odpowiedzi = 3, 7–8 = 2, 5–6 = 1.</p>`}
 
 function catMenu(id){const c=VOC.find(x=>x.id==id);cardCat=c;head(c.n,'menu');
@@ -330,123 +363,201 @@ function cards(){const c=cardCat,w=c.w[cardIx];head(c.n,'cat');
  speak(w.en)}
 
 /* ---------- generowanie zadań matematycznych ---------- */
-function mathQ(op){
+/* poziom: 1 łatwy, 2 średni, 3 trudny (przekroczenie progu, okienko, reszta) */
+function mathQ(op,L=lv()){
  if(op=='mix')op=shuffle(MATH.filter(x=>x.k<=cls&&x.id!='mix'))[0].id;
- let a,b,c;
+ const coin=p=>Math.random()<p, mn=Math.min, fl=Math.floor;
+ let a,b,c,miss=0,rest=0; // miss=1: okienko zamiast drugiej liczby
  if(op=='add'){
-  if(cls==1){a=r(1,15);b=r(1,20-a)}
-  else if(cls==2){a=r(5,80);b=r(3,100-a)}
-  else if(Math.random()<.5){a=r(1,8)*100+r(0,9)*10;b=r(1,9)*(Math.random()<.5?10:100);if(a+b>1000)b=1000-a;if(b<1)b=10}
-  else{a=r(100,800);b=r(10,99);if(a+b>1000)a=1000-b}
+  if(cls==1){
+   if(L==1){a=r(1,9);b=r(1,10-a)}
+   else if(L==2){a=r(1,15);b=r(1,20-a)}
+   else if(coin(.55)){a=r(2,9);b=r(11-a,9)} // przez dziesiątkę, np. 8 + 5
+   else{a=r(1,15);b=r(1,20-a);miss=1}}
+  else if(cls==2){
+   if(L==1){a=r(5,40);b=r(3,50-a)}
+   else if(L==2){a=r(5,80);b=r(3,100-a)}
+   else if(coin(.6)){const at=r(1,7),au=r(2,9),bu=r(10-au,9),bt=r(0,8-at);a=at*10+au;b=bt*10+bu}
+   else{a=r(10,80);b=r(5,100-a);miss=1}}
+  else{
+   if(L==1){a=r(10,80);b=r(5,100-a)}
+   else if(L==2){
+    if(coin(.5)){a=r(1,8)*100+r(0,9)*10;b=r(1,9)*(coin(.5)?10:100);if(a+b>1000)b=1000-a;if(b<1)b=10}
+    else{a=r(100,800);b=r(10,99);if(a+b>1000)a=1000-b}}
+   else if(coin(.65)){do{a=r(101,899);b=r(12,mn(899,1000-a))}while(!(a%10+b%10>=10||a%100+b%100>=100))}
+   else{a=r(100,800);b=r(10,1000-a);miss=1}}
   c=a+b}
  else if(op=='sub'){
-  if(cls==1){a=r(2,20);b=r(1,a)}
-  else if(cls==2){a=r(15,100);b=r(3,a-1)}
-  else if(Math.random()<.5){a=r(2,10)*100;b=r(1,a/100-1)*100+(Math.random()<.5?0:r(1,9)*10)}
-  else{a=r(150,999);b=r(10,99)}
+  if(cls==1){
+   if(L==1){a=r(2,10);b=r(1,a)}
+   else if(L==2){a=r(2,20);b=r(1,a)}
+   else if(coin(.55)){a=r(11,18);b=r(a-9,9)} // przez dziesiątkę, np. 13 − 5
+   else{a=r(5,20);b=r(1,a-1);miss=1}}
+  else if(cls==2){
+   if(L==1){a=r(10,50);b=r(2,a-1)}
+   else if(L==2){a=r(15,100);b=r(3,a-1)}
+   else if(coin(.6)){const at=r(2,9),au=r(0,8),bu=r(au+1,9),bt=r(0,at-1);a=at*10+au;b=bt*10+bu}
+   else{a=r(20,100);b=r(3,a-1);miss=1}}
+  else{
+   if(L==1){a=r(20,100);b=r(5,a-1)}
+   else if(L==2){
+    if(coin(.5)){a=r(2,10)*100;b=r(1,a/100-1)*100+(coin(.5)?0:r(1,9)*10)}
+    else{a=r(150,999);b=r(10,99)}}
+   else if(coin(.65)){do{a=r(200,1000);b=r(12,a-20)}while(!(a%10<b%10||a%100<b%100))}
+   else{a=r(150,1000);b=r(10,a-10);miss=1}}
   c=a-b}
  else if(op=='mul'){
-  if(cls==2){a=r(1,10);b=r(1,Math.min(10,Math.floor(30/a)))}else{a=r(2,10);b=r(2,10)}
+  if(cls==2){
+   if(L==1){a=r(1,10);b=r(1,mn(10,fl(20/a)))}
+   else if(L==2){a=r(1,10);b=r(1,mn(10,fl(30/a)))}
+   else{a=r(2,10);b=r(2,mn(10,fl(50/a)));if(coin(.35))miss=1}}
+  else{
+   if(L==1){a=r(2,10);b=r(2,mn(10,fl(50/a)))}
+   else if(L==2){a=r(2,10);b=r(2,10)}
+   else if(coin(.5)){a=r(2,10);b=r(2,10);miss=1}
+   else{a=r(11,49);b=r(2,fl(100/a))}} // liczba dwucyfrowa razy jednocyfrowa
   c=a*b}
  else{ // dzielenie jako odwrotność mnożenia
-  if(cls==2){b=r(1,10);c=r(1,Math.min(10,Math.floor(30/b)))}else{b=r(2,10);c=r(2,10)}
-  a=b*c}
- const s=MATH.find(x=>x.id==op).s, set=new Set([c]);
- const near=[1,-1,2,-2,10,-10,3,-3,5,-5,b,-b];
- for(const d of shuffle(near)){if(set.size>=4)break;const v=c+d;if(v>=0)set.add(v)}
- while(set.size<4)set.add(c+set.size*7);
- return{kind:'m',op,a,b,s,ans:c,opts:shuffle([...set]),read:`Ile to jest ${a} ${SAYOP[s]} ${b}?`}}
+  if(cls==2){
+   if(L==1){b=r(1,10);c=r(1,mn(10,fl(20/b)))}
+   else if(L==2){b=r(1,10);c=r(1,mn(10,fl(30/b)))}
+   else{b=r(2,10);c=r(2,mn(10,fl(50/b)));if(coin(.35))miss=1}}
+  else{
+   if(L==1){b=r(2,10);c=r(1,mn(10,fl(50/b)))}
+   else if(L==2){b=r(2,10);c=r(2,10)}
+   else{const t=Math.random();
+    if(t<.45){b=r(2,9);c=r(2,10);rest=r(1,b-1)} // z resztą
+    else if(t<.7){b=r(2,10);c=r(2,10);miss=1}
+    else{b=r(2,9);c=r(11,fl(99/b))}}}
+  a=b*c+rest}
+ const s=MATH.find(x=>x.id==op).s;
+ let ans,opts,ask='Ile to jest?',read=`Ile to jest ${a} ${SAYOP[s]} ${b}?`;
+ if(rest){ans=`${c} r. ${rest}`;ask='Podziel z resztą';read=`Ile to jest ${a} podzielić przez ${b}? Podaj wynik i resztę.`;
+  const cand=[[c+1,rest],[c-1,rest],[c,rest+1],[c,rest-1],[c+1,rest-1],[c-1,rest+1],[c+2,rest],[c-2,rest]]
+   .filter(([q,x])=>q>=1&&x>=1&&x<b).map(([q,x])=>`${q} r. ${x}`).filter(x=>x!=ans);
+  opts=shuffle([ans,...shuffle([...new Set(cand)]).slice(0,3)])}
+ else{ans=miss?b:c;const min=miss?1:0,set=new Set([ans]);
+  if(miss){ask='Jakiej liczby brakuje?';read=`${a} ${SAYOP[s]} ile równa się ${c}?`}
+  const near=[1,-1,2,-2,10,-10,3,-3,5,-5,...(miss?[]:[b,-b])];
+  for(const d of shuffle(near)){if(set.size>=4)break;const v=ans+d;if(v>=min)set.add(v)}
+  while(set.size<4)set.add(ans+set.size*7);
+  opts=shuffle([...set])}
+ return{kind:'m',op,a,b,c,s,miss,rest,ans,opts,ask,read}}
 
-function enQ(cat){const out=[];let pool=[];
+/* angielski: łatwy – 3 odpowiedzi z obrazkiem; średni – 4; trudny – bez obrazka, z polskiego, ze słuchu, pisanie słówka */
+function enQ(cat,L=lv()){const out=[],n=L==1?3:4;let pool=[],modes=[];
  while(out.length<10){if(!pool.length)pool=shuffle(cat.w);const w=pool.pop();if(out.length&&out[out.length-1].w==w)continue;
-  const others=shuffle(cat.w.filter(x=>x!=w)).slice(0,3);
-  out.push({kind:'e',w,listen:VEN&&Math.random()<.5,opts:shuffle([w,...others]),read:`Jak to jest po angielsku: ${w.pl}?`})}
+  let mode='pic';
+  if(L==3){if(!modes.length)modes=shuffle(VEN?['nopic','type','en2pl','listenw','type']:['nopic','type','en2pl','type']);mode=modes.pop()}
+  else if(VEN&&Math.random()<(L==1?.4:.5))mode='listen';
+  const others=shuffle(cat.w.filter(x=>x!=w)).slice(0,n-1);
+  const read=mode=='type'?`Napisz po angielsku: ${w.pl}`:mode=='pic'||mode=='nopic'?`Jak to jest po angielsku: ${w.pl}?`:'';
+  out.push({kind:'e',w,mode,listen:mode=='listen'||mode=='listenw',opts:mode=='type'?[]:shuffle([w,...others]),read})}
  return out}
+const norm=s=>String(s).toLowerCase().replace(/[\s\-‐'’.]/g,'');
+const typeHint=en=>[...en].map((ch,i)=>i==0?ch:/[a-z]/i.test(ch)?'_':ch==' '?'&nbsp;':ch).join(' ');
 
 /* ---------- generowanie zadań z polskiego ---------- */
 const BOX='<span class="box" id="box">?</span>';
-function letters(ans,n=3){const L=ALPH.split('').filter(x=>x!=ans);return shuffle([ans,...shuffle(L).slice(0,n)])}
-function plQ(id){
+/* litery łatwe do pomylenia (kształtem lub dźwiękiem, ale nie brzmiące identycznie) – dla poziomu trudnego */
+const SIM={b:'pd',p:'bd',d:'tb',t:'dk',g:'k',k:'gt',w:'fm',f:'w',z:'sż',s:'zś',ś:'sć',ć:'cś',c:'ćs',n:'ńm',ń:'n',m:'nw',l:'ł',ł:'l',o:'a',a:'ąo',ą:'a',e:'ę',ę:'e',i:'y',y:'i',ż:'zź',ź:'żz',r:'l',j:'i',h:'k',u:'y'};
+function letters(ans,n=3,hard){const sim=hard?[...(SIM[ans]||'')]:[],L=ALPH.split('').filter(x=>x!=ans&&!sim.includes(x));return shuffle([ans,...[...shuffle(sim),...shuffle(L)].slice(0,n)])}
+function plQ(id,L=lv()){
  if(id=='pierwsza'){
-  const last=cls>1&&Math.random()<.5;
-  const w=pick(PICS.filter(x=>!(last?/(cz|sz|rz|ch|dz)$/:/^(cz|sz|rz|ch|dz)/).test(x.w)));
+  const last=cls>1&&L>1&&Math.random()<(L==3?.6:.5);
+  const w=pick(PICS.filter(x=>!(last?/(cz|sz|rz|ch|dz)$/:/^(cz|sz|rz|ch|dz)/).test(x.w)&&(L==1?x.w.length<=5:L==3?x.w.length>=4:true)));
   const a=last?w.w.slice(-1):w.w[0];
   return{key:id+w.w+last,ask:last?'Na jaką literę kończy się nazwa obrazka?':'Na jaką literę zaczyna się nazwa obrazka?',
-   show:pic(w.p),opts:letters(a).map(x=>x.toUpperCase()),ans:a.toUpperCase(),after:w.w,read:(last?'Na jaką literę kończy się słowo: ':'Na jaką literę zaczyna się słowo: ')+w.w}}
+   show:pic(w.p),opts:letters(a,L==1?2:3,L==3).map(x=>x.toUpperCase()),ans:a.toUpperCase(),after:w.w,read:(last?'Na jaką literę kończy się słowo: ':'Na jaką literę zaczyna się słowo: ')+w.w}}
  if(id=='brak'){
-  const V='aeioy',C='bdgklłmnpt';
-  for(;;){const w=pick(PICS.filter(x=>cls==1?x.w.length<=6:x.w.length>=4));
-   const pos=[...w.w].map((ch,i)=>i).filter(i=>{const ch=w.w[i];if(cls==1)return V.includes(ch);
+  const V='aeioy',C='bdgklłmnpt',cons=L==3||(L==2&&cls>1);
+  const okw=x=>L==1?x.w.length<=5:L==2?(cls==1?x.w.length<=6:x.w.length>=4):x.w.length>=(cls==1?5:6);
+  for(;;){const w=pick(PICS.filter(okw));
+   const pos=[...w.w].map((ch,i)=>i).filter(i=>{const ch=w.w[i];if(!cons)return V.includes(ch);
     if(ch=='d'&&/[zźż]/.test(w.w[i+1]||''))return false;return V.includes(ch)||C.includes(ch)});
    if(!pos.length)continue;const i=pick(pos),ch=w.w[i],pool=(V.includes(ch)?V:C).replace(ch,'');
    return{key:id+w.w+i,ask:'Jakiej litery brakuje?',show:pic(w.p)+`<div class="wd">${w.w.slice(0,i)}${BOX}${w.w.slice(i+1)}</div>`,
-    opts:shuffle([ch,...shuffle([...pool]).slice(0,3)]),ans:ch,after:w.w,read:'Jakiej litery brakuje w słowie: '+w.w}}}
+    opts:shuffle([ch,...shuffle([...pool]).slice(0,L==1?2:3)]),ans:ch,after:w.w,read:'Jakiej litery brakuje w słowie: '+w.w}}}
  if(id=='sylaby'){
-  const w=pick(SYL.filter(x=>cls==1?x.n<=3:true)),word=w.w.replace(/-/g,'');
-  return{key:id+word,ask:'Ile sylab ma to słowo?',show:pic(w.p)+`<div class="wd">${word}</div>`,opts:['1','2','3','4'],ans:String(w.n),
-   after:w.w.split('-').join(' · '),read:'Ile sylab ma słowo: '+word,sub:'Klaśnij przy każdej sylabie!'}}
+  const w=pick(SYL.filter(x=>L==1?x.n<=2:L==2?(cls==1?x.n<=3:true):x.n>=3)),word=w.w.replace(/-/g,'');
+  return{key:id+word,ask:'Ile sylab ma to słowo?',show:pic(w.p)+`<div class="wd">${word}</div>`,opts:L==1?['1','2','3']:L==3?['2','3','4','5']:['1','2','3','4'],ans:String(w.n),
+   after:w.w.split('-').join(' · '),read:'Ile sylab ma słowo: '+word,sub:L<3?'Klaśnij przy każdej sylabie!':''}}
  if(id=='abc'){
-  if(cls==1){const i=r(0,ALPH.length-4),seq=ALPH.slice(i,i+3).toUpperCase().split(''),a=ALPH[i+3];
+  if(cls==1){
+   if(L==3&&Math.random()<.6){const i=r(0,ALPH.length-4),seq=ALPH.slice(i,i+4).split(''),k=r(0,2),a=seq[k];
+    return{key:id+i+'m'+k,ask:'Jakiej litery brakuje w alfabecie?',show:`<div class="wd">${seq.map((x,j)=>j==k?BOX:x.toUpperCase()).join(' ')}</div>`,
+     opts:letters(a,3,true).map(x=>x.toUpperCase()),ans:a.toUpperCase(),read:'Jakiej litery brakuje w alfabecie?'}}
+   const i=r(0,ALPH.length-4),seq=ALPH.slice(i,i+3).toUpperCase().split(''),a=ALPH[i+3];
    return{key:id+i,ask:'Jaka litera jest następna w alfabecie?',show:`<div class="wd">${seq.join(' ')} ${BOX}</div>`,
-    opts:letters(a).map(x=>x.toUpperCase()),ans:a.toUpperCase(),read:'Jaka litera jest następna w alfabecie po literach: '+seq.join(', ')}}
-  let ws;
-  if(cls==3&&Math.random()<.5){const g={};PICS.forEach(x=>(g[x.w[0]]=g[x.w[0]]||[]).push(x.w));ws=shuffle(pick(Object.values(g).filter(a=>a.length>=4))).slice(0,4)}
-  else{const used=new Set();ws=[];for(const x of shuffle(PICS)){if(!used.has(x.w[0])){used.add(x.w[0]);ws.push(x.w)}if(ws.length==4)break}}
-  const last=cls==3&&Math.random()<.4,sorted=[...ws].sort(cmp),a=last?sorted[3]:sorted[0];
+    opts:letters(a,L==1?2:3,L==3).map(x=>x.toUpperCase()),ans:a.toUpperCase(),read:'Jaka litera jest następna w alfabecie po literach: '+seq.join(', ')}}
+  const n=L==1?3:4,same=L==3?(cls==3?1:.6):(cls==3&&L==2?.5:0);let ws;
+  if(Math.random()<same){const g={};PICS.forEach(x=>(g[x.w[0]]=g[x.w[0]]||[]).push(x.w));ws=shuffle(pick(Object.values(g).filter(a=>a.length>=n))).slice(0,n)}
+  else{const used=new Set();ws=[];for(const x of shuffle(PICS)){if(!used.has(x.w[0])){used.add(x.w[0]);ws.push(x.w)}if(ws.length==n)break}}
+  const last=cls==3&&L>1&&Math.random()<(L==3?.5:.4),sorted=[...ws].sort(cmp),a=last?sorted[n-1]:sorted[0];
   return{key:id+ws.join(),ask:last?'Które słowo będzie ostatnie w kolejności alfabetycznej?':'Które słowo będzie pierwsze w kolejności alfabetycznej?',
    show:'',opts:shuffle(ws),ans:a,after:'Po kolei: '+sorted.join(', '),read:(last?'Które słowo będzie ostatnie w kolejności alfabetycznej?':'Które słowo będzie pierwsze w kolejności alfabetycznej?'),word:1}}
  if(id=='wielka'){
-  if(cls>1&&Math.random()<.5){const s=pick(SENT),t=s.split(' '),ok=t.map(x=>x.replace('^','')).join(' ');
+  if(cls>1&&L>1&&Math.random()<(L==3?.8:.5)){const s=pick(SENT),t=s.split(' '),ok=t.map(x=>x.replace('^','')).join(' ');
    const inner=t.map((x,i)=>i&&x[0]=='^'?i:-1).filter(i=>i>0),com=t.map((x,i)=>i&&x[0]!='^'?i:-1).filter(i=>i>0);
    const v1=up(ok[0].toLowerCase()+ok.slice(1));const w1=ok[0].toLowerCase()+ok.slice(1);
    const j=pick(inner),w2=t.map((x,i)=>{x=x.replace('^','');return i==j?x[0].toLowerCase()+x.slice(1):x}).join(' ');
    const k=pick(com),w3=t.map((x,i)=>{x=x.replace('^','');return i==k?up(x):x}).join(' ');
    return{key:id+s,ask:'Które zdanie jest napisane poprawnie?',show:'',opts:shuffle([v1,w1,w2,w3]),ans:v1,read:'Które zdanie jest napisane poprawnie?',one:1}}
-  const names=[...NAMES1,...(cls>1?NAMES2:[]),...(cls>2?NAMES3:[])],com=[...COMMON,...(cls>2?COMMON3:[])];
+  const names=L==1?NAMES1:[...NAMES1,...(cls>1||L==3?NAMES2:[]),...(cls>2||(cls==2&&L==3)?NAMES3:[])],com=[...COMMON,...(cls>2||(cls==2&&L==3)?COMMON3:[])];
   const a=pick(names);
-  return{key:id+a,ask:'Które słowo piszemy wielką literą?',show:'',opts:shuffle([a,...shuffle(com).slice(0,3)]),ans:a,after:up(a),read:'Które słowo piszemy wielką literą?',word:1}}
- if(ORT[id]){const o=ORT[id],w=pick(o.w.filter(x=>cls>2||!x.plus));
+  return{key:id+a,ask:'Które słowo piszemy wielką literą?',show:'',opts:shuffle([a,...shuffle(com).slice(0,L==1?2:3)]),ans:a,after:up(a),read:'Które słowo piszemy wielką literą?',word:1}}
+ if(ORT[id]){const o=ORT[id],pool=o.w.filter(x=>L==1?!x.plus&&x.full.length<=5:L==2?cls>2||!x.plus:true);
+  const w=pick(L==3&&Math.random()<.6?pool.filter(x=>x.plus):pool); // trudny: więcej trudnych słów i wyjątków
   return{key:id+w.full,ask:'Uzupełnij słowo',show:`<div class="wd">${w.gap.replace('@',BOX)}</div>`,opts:[...o.o],ans:w.ans,after:w.full,read:'Uzupełnij słowo: '+w.full}}
- if(id=='mowa'){const types=Object.keys(MOWA);
+ if(id=='mowa'){const types=Object.keys(MOWA),hint=L<3;
   if(Math.random()<.5){const t=pick(types),w=pick(MOWA[t]);
-   return{key:id+w,ask:'Jaką częścią mowy jest to słowo?',show:`<div class="wd">${w}</div>`,sub:'rzeczownik – kto? co? · czasownik – co robi? · przymiotnik – jaki?',
+   return{key:id+w,ask:'Jaką częścią mowy jest to słowo?',show:`<div class="wd">${w}</div>`,sub:hint?'rzeczownik – kto? co? · czasownik – co robi? · przymiotnik – jaki?':'',
     opts:types,ans:t,read:'Jaką częścią mowy jest słowo: '+w+'?',one:1}}
-  const t=pick(types),w=pick(MOWA[t]),oth=shuffle(types.filter(x=>x!=t).flatMap(x=>MOWA[x])).slice(0,3);
-  return{key:id+t+w,ask:`Które słowo to ${t}?`,show:'',sub:`${t} odpowiada na pytanie: ${MOWAQ[t]}`,opts:shuffle([w,...oth]),ans:w,read:`Które słowo to ${t}? ${t} odpowiada na pytanie: ${MOWAQ[t]}`,word:1}}
- if(id=='czyt'){const t=pick(READ.filter(x=>x.k==cls));
+  const t=pick(types),w=pick(MOWA[t]),oth=shuffle(types.filter(x=>x!=t).flatMap(x=>MOWA[x])).slice(0,L==1?2:3);
+  return{key:id+t+w,ask:`Które słowo to ${t}?`,show:'',sub:hint?`${t} odpowiada na pytanie: ${MOWAQ[t]}`:'',opts:shuffle([w,...oth]),ans:w,read:`Które słowo to ${t}?`+(hint?` ${t} odpowiada na pytanie: ${MOWAQ[t]}`:''),word:1}}
+ if(id=='czyt'){const ks=L==1?[cls,cls-1]:L==2?[cls]:[cls,cls+1],t=pick(READ.filter(x=>ks.includes(x.k)));
   return{key:id+t.t,ask:'Przeczytaj i odpowiedz',show:`<div class="txt">${t.t}</div><div class="wd" style="font-size:24px">${t.q}</div>`,
-   opts:shuffle([t.a,...t.w]),ans:t.a,read:t.t+' '+t.q,one:1}}}
-function plList(id){const out=[],seen=new Set();let tries=0;
- while(out.length<10){const q=plQ(id);if(seen.has(q.key)&&tries++<80)continue;seen.add(q.key);q.kind='p';out.push(q)}return out}
+   opts:shuffle([t.a,...shuffle(t.w).slice(0,L==1?2:3)]),ans:t.a,read:t.t+' '+t.q,one:1}}}
+function plList(id,L=lv()){const out=[],seen=new Set();let tries=0;
+ while(out.length<10){const q=plQ(id,L);if(seen.has(q.key)&&tries++<80)continue;seen.add(q.key);q.kind='p';out.push(q)}return out}
 
-function start(kind,id){
- if(kind=='m')G={kind,id,list:Array.from({length:10},()=>mathQ(id)),name:MATH.find(x=>x.id==id).n,key:cls+'-'+id};
- else if(kind=='p'){const x=PL.find(v=>v.id==id);G={kind,id,list:plList(id),name:x.h||nm(x),key:cls+'-pl-'+id}}
- else{const c=VOC.find(x=>x.id==id);cardCat=c;G={kind,id,list:enQ(c),name:c.n,key:cls+'-en-'+id}}
- G.i=0;G.res=[];G.lock=false;G.hint=false;question()}
+function start(kind,id){const L=lv(),s=sfx(L);
+ if(kind=='m')G={kind,id,list:Array.from({length:10},()=>mathQ(id,L)),name:MATH.find(x=>x.id==id).n,key:cls+'-'+id+s};
+ else if(kind=='p'){const x=PL.find(v=>v.id==id);G={kind,id,list:plList(id,L),name:x.h||nm(x),key:cls+'-pl-'+id+s}}
+ else{const c=VOC.find(x=>x.id==id);cardCat=c;G={kind,id,list:enQ(c,L),name:c.n,key:cls+'-en-'+id+s}}
+ G.lv=L;G.i=0;G.res=[];G.lock=false;G.hint=false;question()}
+const lvTag=l=>`<div class="lvtag"><span>${LVI[l]} Poziom: ${LVN[l]}</span></div>`;
+const optCls=o=>o.length==3?' three':'';
 
 function balls(q){if(q.op=='add')return Array(q.a).fill('<i></i>').join('')+'<em></em>'+Array(q.b).fill('<i class="o"></i>').join('');
  if(q.op=='sub')return Array(q.a).fill(0).map((_,i)=>i>=q.a-q.b?'<i class="x"></i>':'<i></i>').join('');return''}
 
 function question(){const q=G.list[G.i];head(G.name,'menu');G.lock=false;
- const dots=`<div class="dots">${G.list.map((_,i)=>`<i class="${G.res[i]===true?'g':G.res[i]===false?'r':i==G.i?'n':''}"></i>`).join('')}</div>`;
+ const dots=lvTag(G.lv)+`<div class="dots">${G.list.map((_,i)=>`<i class="${G.res[i]===true?'g':G.res[i]===false?'r':i==G.i?'n':''}"></i>`).join('')}</div>`;
  const rd=q.read&&!q.listen?`<button class="rd spk pl" data-read aria-label="Przeczytaj polecenie">🔊</button>`:'';
+ const msg='<div class="msg" id="msg" aria-live="polite"></div>';
  if(q.kind=='m'){
-  const showHint=cls==1&&(q.op=='add'||q.op=='sub');
-  app.innerHTML=`${dots}<div class="q pop">${rd}<div class="ask">Ile to jest?</div>
-   <div class="ex">${q.a} ${q.s} ${q.b} = <span class="box" id="box">?</span></div>
+  const showHint=cls==1&&(q.op=='add'||q.op=='sub')&&G.lv<3&&!q.miss, BX='<span class="box" id="box">?</span>';
+  app.innerHTML=`${dots}<div class="q pop">${rd}<div class="ask">${q.ask}</div>
+   <div class="ex${String(q.a).length+String(q.miss?q.c:q.b).length>5?' long':''}">${q.miss?`${q.a} ${q.s} ${BX} = ${q.c}`:`${q.a} ${q.s} ${q.b} = ${BX}`}</div>
    ${showHint?(G.hint?`<div class="balls">${balls(q)}</div>`:`<button class="hint" data-hint>Pokaż kropki</button>`):''}</div>
-   <div class="opts">${q.opts.map(v=>`<button class="opt" data-ans="${v}">${v}</button>`).join('')}</div><div class="msg" id="msg"></div>`}
+   <div class="opts">${q.opts.map(v=>`<button class="opt${q.rest?' word':''}" data-ans="${v}">${v}</button>`).join('')}</div>${msg}`}
  else if(q.kind=='p'){
-  const cl=q.one?'opts one':'opts', oc=q.word||q.opts.some(o=>o.length>3)?'opt word':'opt';
+  const wordy=q.word||q.opts.some(o=>o.length>3);
+  const cl=q.one||(wordy&&q.opts.length==3)?'opts one':'opts'+optCls(q.opts), oc=wordy?'opt word':'opt';
   app.innerHTML=`${dots}<div class="q pop">${rd}<div class="ask">${q.ask}</div>${q.show}${q.sub?`<div class="sub">${q.sub}</div>`:''}<div class="after" id="after"></div></div>
-   <div class="${cl}">${q.opts.map((o,i)=>`<button class="${oc}" data-ans="${i}">${o}</button>`).join('')}</div><div class="msg" id="msg"></div>`}
- else{const w=q.w;
-  app.innerHTML=q.listen?`${dots}<div class="q pop"><div class="ask" style="margin:0 0 6px">Posłuchaj i wybierz właściwy obrazek</div>
-   <button class="say" data-say="${w.en}" style="font-size:26px;min-height:72px">🔊 Posłuchaj jeszcze raz</button></div>
-   <div class="opts">${q.opts.map((o,i)=>`<button class="opt" data-ans="${i}">${pic(o.p)}</button>`).join('')}</div><div class="msg" id="msg"></div>`
-  :`${dots}<div class="q pop">${rd}<div class="ask">Jak to jest po angielsku?</div>${pic(w.p)}<div class="pl">${w.pl}</div></div>
-   <div class="opts">${q.opts.map((o,i)=>`<button class="opt word" data-ans="${i}">${o.en}</button>`).join('')}</div><div class="msg" id="msg"></div>`}
+   <div class="${cl}">${q.opts.map((o,i)=>`<button class="${oc}" data-ans="${i}">${o}</button>`).join('')}</div>${msg}`}
+ else{const w=q.w,words=f=>`<div class="${q.opts.length==3||q.opts.some(o=>f(o).length>10)?'opts one':'opts'}">${q.opts.map((o,i)=>`<button class="opt word" data-ans="${i}">${f(o)}</button>`).join('')}</div>`;
+  const listenBtn=`<button class="say" data-say="${w.en}" style="font-size:26px;min-height:72px">🔊 Posłuchaj jeszcze raz</button>`;
+  app.innerHTML=dots+(q.mode=='listen'?`<div class="q pop"><div class="ask" style="margin:0 0 6px">Posłuchaj i wybierz właściwy obrazek</div>${listenBtn}</div>
+   <div class="opts${optCls(q.opts)}">${q.opts.map((o,i)=>`<button class="opt" data-ans="${i}">${pic(o.p)}</button>`).join('')}</div>`
+  :q.mode=='listenw'?`<div class="q pop"><div class="ask" style="margin:0 0 6px">Posłuchaj i wybierz słówko</div>${listenBtn}</div>${words(o=>o.en)}`
+  :q.mode=='nopic'?`<div class="q pop">${rd}<div class="ask">Jak to jest po angielsku?</div><div class="wd">${w.pl}</div></div>${words(o=>o.en)}`
+  :q.mode=='en2pl'?`<div class="q pop"><div class="ask" style="margin:0 0 6px">Co to znaczy po polsku?</div><div class="wd">${w.en}</div><button class="say spk en" data-say="${w.en}">🔊 Posłuchaj</button></div>${words(o=>o.pl)}`
+  :q.mode=='type'?`<div class="q pop">${rd}<div class="ask">Napisz po angielsku</div>${pic(w.p)}<div class="pl">${w.pl}</div><div class="sub" aria-label="Pierwsza litera: ${w.en[0]}">Podpowiedź: ${typeHint(w.en)}</div></div>
+   <form class="tform" id="typeF" autocomplete="off"><input class="tin" id="typeIn" type="text" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="done" aria-label="Wpisz słówko po angielsku"><button class="big" type="submit">Sprawdź</button></form>`
+  :`<div class="q pop">${rd}<div class="ask">Jak to jest po angielsku?</div>${pic(w.p)}<div class="pl">${w.pl}</div></div>${words(o=>o.en)}`)+msg;
+  if(q.mode=='type'){const t=$('#typeIn');if(t&&matchMedia('(hover:hover)').matches)t.focus()}}
  if(q.listen)setTimeout(()=>speak(q.w.en),250);
  else if(AUTO&&VPL&&q.read)setTimeout(()=>sayPL(q.read),250)}
 
@@ -454,22 +565,28 @@ const PRAISE=['Brawo!','Super!','Świetnie!','Ekstra!','Tak jest!','Wspaniale!']
 function answer(btn){if(G.lock)return;G.lock=true;const q=G.list[G.i];
  let ok,right,wrongTxt;
  const bs=[...app.querySelectorAll('.opt')];
- if(q.kind=='m'){ok=+btn.dataset.ans===q.ans;right=bs.find(b=>+b.dataset.ans===q.ans);$('#box').textContent=q.ans;wrongTxt=`Prawie! Dobra odpowiedź to ${q.ans}.`}
+ if(q.kind=='m'){ok=btn.dataset.ans===String(q.ans);right=bs.find(b=>b.dataset.ans===String(q.ans));$('#box').textContent=q.ans;wrongTxt=`Prawie! Dobra odpowiedź to ${q.ans}.`}
  else if(q.kind=='p'){ok=q.opts[+btn.dataset.ans]===q.ans;right=bs[q.opts.indexOf(q.ans)];
   const bx=$('#box');if(bx)bx.textContent=q.ans;
   if(q.after)$('#after').textContent=q.after;
   wrongTxt=`Prawie! Dobra odpowiedź: ${q.ans}.`}
  else{ok=q.opts[+btn.dataset.ans]==q.w;right=bs[q.opts.indexOf(q.w)];if(VEN)speak(q.w.en);wrongTxt=`Prawie! To jest „${q.w.en}” – ${q.w.pl}.`}
- btn.classList.add(ok?'good':'bad');right.classList.add('good');beep(ok);G.res[G.i]=ok;logAns(G.key,ok);
+ btn.classList.add(ok?'good':'bad');right.classList.add('good');done(q,ok,wrongTxt)}
+/* wpisane słówko (angielski, poziom trudny) */
+function typed(){if(!G||G.lock)return;const inp=$('#typeIn');if(!inp)return;const v=inp.value.trim();if(!v){inp.focus();return}
+ G.lock=true;const q=G.list[G.i],ok=norm(v)==norm(q.w.en);inp.readOnly=true;inp.classList.add(ok?'good':'bad');
+ const sb=app.querySelector('.tform button');if(sb)sb.disabled=true;if(VEN)speak(q.w.en);
+ done(q,ok,`Prawie! Poprawnie: „${q.w.en}” – ${q.w.pl}.`)}
+function done(q,ok,wrongTxt){beep(ok);G.res[G.i]=ok;logAns(G.key,ok);
  const m=$('#msg');m.className='msg '+(ok?'g':'r');m.textContent=ok?pick(PRAISE):wrongTxt;
- setTimeout(()=>{G.i++;G.hint=false;G.i<G.list.length?question():finish()},ok?1200:(q.kind=='p'?2800:2300))}
+ setTimeout(()=>{G.i++;G.hint=false;G.i<G.list.length?question():finish()},ok?1200:(q.kind=='p'||q.mode=='type'?2800:2300))}
 
 function finish(){const sc=G.res.filter(Boolean).length,n=sc>=9?3:sc>=7?2:sc>=5?1:0;
  if(n>(stars[G.key]||0)){stars[G.key]=n;store.set('stars',stars)}
  const L=LOG[G.key];if(L){L.q++;store.set('log',LOG)}
  head(G.name,'menu');
  const txt=n==3?'Jesteś mistrzem!':n==2?'Bardzo dobrze! Jeszcze trochę i będą 3 gwiazdki.':n==1?'Dobra robota! Poćwicz jeszcze raz.':'Nie szkodzi! Ćwiczenie czyni mistrza. Spróbuj jeszcze raz.';
- app.innerHTML=`<div class="end"><div class="hero">${OWL}<div class="bubble pop">${txt}</div></div>
+ app.innerHTML=`<div class="end">${lvTag(G.lv)}<div class="hero">${OWL}<div class="bubble pop">${txt}</div></div>
   <div class="huge">${st(n)}</div><h2 style="justify-content:center">${sc} z 10 dobrze</h2>
   <button class="big" data-again>Jeszcze raz</button><button class="big alt" data-go="${G.kind=='e'?'cat':'menu'}">${G.kind=='e'?'Wróć do słówek':'Wybierz inne zadanie'}</button></div>`;
  if(n==3)beep(true)}
@@ -486,16 +603,17 @@ function parent(confirmReset){head('Dla rodzica',backTo);
  const rows=Object.entries(LOG).filter(([,L])=>L.n>0).map(([k,L])=>({k,...topic(k),...L,p:Math.round(100*L.ok/L.n)}));
  const all=rows.reduce((a,x)=>a+x.n,0),okAll=rows.reduce((a,x)=>a+x.ok,0),lastR=rows.reduce((a,x)=>!a||x.last>a.last?x:a,null);
  const when=lastR?new Date(lastR.last).toLocaleString('pl-PL',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'}):'—';
- const enough=rows.filter(x=>x.n>=5),base=enough.length?enough:rows;
- const label=x=>`${x.sec}: ${x.name} (kl. ${x.c})`;
- const best=[...base].sort((a,b)=>b.p-a.p||b.n-a.n).slice(0,3),weak=[...base].sort((a,b)=>a.p-b.p||b.n-a.n).slice(0,3);
- const li=a=>a.length?`<ol>${a.map(x=>`<li>${label(x)} – <b>${x.p}%</b></li>`).join('')}</ol>`:'<p class="empty">Za mało danych. Niech dziecko zrobi kilka quizów.</p>';
+ /* „idzie dobrze” ≥ 80%, „do poćwiczenia” < 70%, oba tylko przy min. 3 odpowiedziach – temat nie trafi do obu list */
+ const MIN=3,enough=rows.filter(x=>x.n>=MIN);
+ const label=x=>`${x.sec}: ${x.name} (kl. ${x.c}, ${LVN[x.lv].toLowerCase()})`;
+ const best=enough.filter(x=>x.p>=80).sort((a,b)=>b.p-a.p||b.n-a.n).slice(0,3),weak=enough.filter(x=>x.p<70).sort((a,b)=>a.p-b.p||b.n-a.n).slice(0,3);
+ const li=(a,none)=>a.length?`<ol>${a.map(x=>`<li>${label(x)} – <b>${x.p}%</b></li>`).join('')}</ol>`:`<p class="empty">${enough.length?none:'Jeszcze za mało zadań. Temat pojawi się tu po co najmniej '+MIN+' odpowiedziach.'}</p>`;
  const secs=['Matematyka','Język polski','Angielski'].map(s=>{const rs=rows.filter(x=>x.sec==s).sort((a,b)=>a.c-b.c||b.last-a.last);
-  return`<div class="panel"><h3>${s}</h3>${rs.length?rs.map(x=>`<div class="row"><div><b>${x.name}</b><br><small>klasa ${x.c} · quizy: ${x.q} · odpowiedzi: ${x.n}</small></div><div class="pc" style="color:${pctColor(x.p)}">${x.p}%</div><div class="bar"><i style="width:${x.p}%;background:${pctColor(x.p)}"></i></div></div>`).join(''):'<p class="empty">Jeszcze nic nie ćwiczono.</p>'}</div>`}).join('');
+  return`<div class="panel"><h3>${s}</h3>${rs.length?rs.map(x=>`<div class="row"><div><b>${x.name}</b><br><small>klasa ${x.c} · ${LVI[x.lv]} ${LVN[x.lv].toLowerCase()} · ukończone quizy: ${x.q} · odpowiedzi: ${x.n}</small></div><div class="pc" style="color:${pctColor(x.p)}">${x.p}%</div><div class="bar"><i style="width:${x.p}%;background:${pctColor(x.p)}"></i></div></div>`).join(''):'<p class="empty">Jeszcze nic nie ćwiczono.</p>'}</div>`}).join('');
  app.innerHTML=`<div class="kpis"><div class="kpi"><b>${streak()}</b><span>dni z rzędu</span></div><div class="kpi"><b>${all}</b><span>odpowiedzi</span></div>
   <div class="kpi"><b>${all?Math.round(100*okAll/all)+'%':'—'}</b><span>dobrych odpowiedzi</span></div><div class="kpi"><b>${total()}</b><span>zdobytych gwiazdek</span></div></div>
   <div class="panel" style="margin-top:12px"><b>Ostatnia aktywność:</b> ${when}${lastR?` – ${label(lastR)}`:''} · <b>dni ćwiczeń:</b> ${DAYS.length}</div>
-  <div class="two"><div class="panel"><h3>✅ Idzie dobrze</h3>${li(best)}</div><div class="panel"><h3>🔁 Do poćwiczenia</h3>${li(weak)}</div></div>
+  <div class="two"><div class="panel"><h3>✅ Idzie dobrze</h3>${li(best,'Jeszcze żaden temat nie ma 80% dobrych odpowiedzi. Tak trzymać!')}</div><div class="panel"><h3>🔁 Do poćwiczenia</h3>${li(weak,'Nic nie wymaga powtórki – wszystkie tematy mają co najmniej 70%. 🎉')}</div></div>
   <h2>Postępy w działach</h2><div class="two" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr))">${secs}</div>
   <h2>Ustawienia</h2><div class="panel"><label class="tog spk pl" style="border:0;padding:0"><input type="checkbox" id="auto" ${AUTO?'checked':''}> Czytaj polecenia automatycznie (głos polski)</label>
   ${voicePanel()}</div>
@@ -507,6 +625,7 @@ function parent(confirmReset){head('Dla rodzica',backTo);
 /* ---------- kliknięcia ---------- */
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;let top=true;
  if(d.cls){cls=+d.cls;store.set('cls',cls);menu()}
+ else if(d.lv){LVL[cls]=+d.lv;store.set('lvl',LVL);const y=window.scrollY;menu();window.scrollTo(0,y);top=false}
  else if(d.go=='home'){parentOk=false;home()}
  else if(d.go=='menu'){parentOk=false;menu()}
  else if(d.go=='cat')catMenu(cardCat.id);
@@ -528,7 +647,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
  else if('reset2' in d){stars={};LOG={};DAYS=[];['stars','log','days'].forEach(store.del);parent()}
  else top=false;
  if(top)window.scrollTo({top:0})});
-document.addEventListener('submit',e=>{e.preventDefault();if(e.target.id=='gateF'){if(+$('#gateIn').value===gateQ){parentOk=true;parent()}else gate(true)}});
+document.addEventListener('submit',e=>{e.preventDefault();if(e.target.id=='typeF'){typed();return}if(e.target.id=='gateF'){if(+$('#gateIn').value===gateQ){parentOk=true;parent()}else gate(true)}});
 document.addEventListener('change',e=>{if(e.target.id=='auto'){AUTO=e.target.checked;store.set('auto',AUTO);if(AUTO)sayPL('Będę czytać polecenia na głos.')}
  if(e.target.id=='vpick'){store.set('voice-pl',e.target.value);voices();sayPL('Cześć! Tak brzmi mój głos.')}});
 
