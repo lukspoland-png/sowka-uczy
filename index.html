@@ -74,7 +74,7 @@ h2 i{font-style:normal;background:var(--navy);color:#fff;border-radius:12px;widt
 .opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:16px}
 .opts.one{grid-template-columns:minmax(0,1fr)}
 .opt{background:var(--tile);border:2px solid var(--line);box-shadow:0 5px 0 var(--line);font-size:32px;font-weight:700;min-height:84px;padding:8px}
-.opt.word{font-size:24px}.one .opt{font-size:21px;min-height:62px;font-weight:600}
+.opt.word{font-size:24px}.opt.rest{font-size:30px;line-height:1.1}.rs{display:block;font-size:.6em;font-weight:600}.box .rs{display:inline;font-size:.45em}.one .opt{font-size:21px;min-height:62px;font-weight:600}
 .opt .pic{font-size:56px}.opt .sw{width:64px;height:64px}.opt .pt{font-size:26px}
 .opt.good{background:var(--ok);border-color:var(--ok);color:#fff;box-shadow:0 5px 0 #0d6b35}
 .opt.bad{background:var(--bad);border-color:var(--bad);color:#fff;box-shadow:0 5px 0 #b3262b}
@@ -432,9 +432,9 @@ function mathQ(op,L=lv()){
   a=b*c+rest}
  const s=MATH.find(x=>x.id==op).s;
  let ans,opts,ask='Ile to jest?',read=`Ile to jest ${a} ${SAYOP[s]} ${b}?`;
- if(rest){ans=`${c} r. ${rest}`;ask='Podziel z resztą';read=`Ile to jest ${a} podzielić przez ${b}? Podaj wynik i resztę.`;
+ if(rest){ans=`${c} reszta ${rest}`;ask='Podziel z resztą';read=`Ile to jest ${a} podzielić przez ${b}? Podaj wynik i resztę.`;
   const cand=[[c+1,rest],[c-1,rest],[c,rest+1],[c,rest-1],[c+1,rest-1],[c-1,rest+1],[c+2,rest],[c-2,rest]]
-   .filter(([q,x])=>q>=1&&x>=1&&x<b).map(([q,x])=>`${q} r. ${x}`).filter(x=>x!=ans);
+   .filter(([q,x])=>q>=1&&x>=1&&x<b).map(([q,x])=>`${q} reszta ${x}`).filter(x=>x!=ans);
   opts=shuffle([ans,...shuffle([...new Set(cand)]).slice(0,3)])}
  else{ans=miss?b:c;const min=miss?1:0,set=new Set([ans]);
   if(miss){ask='Jakiej liczby brakuje?';read=`${a} ${SAYOP[s]} ile równa się ${c}?`}
@@ -458,6 +458,7 @@ const norm=s=>String(s).toLowerCase().replace(/[\s\-‐'’.]/g,'');
 const typeHint=en=>[...en].map((ch,i)=>i==0?ch:/[a-z]/i.test(ch)?'_':ch==' '?'&nbsp;':ch).join(' ');
 
 /* ---------- generowanie zadań z polskiego ---------- */
+const RS=v=>String(v).replace(' reszta ',' <span class="rs">reszta</span> ');
 const BOX='<span class="box" id="box">?</span>';
 /* litery łatwe do pomylenia (kształtem lub dźwiękiem, ale nie brzmiące identycznie) – dla poziomu trudnego */
 const SIM={b:'pd',p:'bd',d:'tb',t:'dk',g:'k',k:'gt',w:'fm',f:'w',z:'sż',s:'zś',ś:'sć',ć:'cś',c:'ćs',n:'ńm',ń:'n',m:'nw',l:'ł',ł:'l',o:'a',a:'ąo',ą:'a',e:'ę',ę:'e',i:'y',y:'i',ż:'zź',ź:'żz',r:'l',j:'i',h:'k',u:'y'};
@@ -541,7 +542,7 @@ function question(){const q=G.list[G.i];head(G.name,'menu');G.lock=false;
   app.innerHTML=`${dots}<div class="q pop">${rd}<div class="ask">${q.ask}</div>
    <div class="ex${String(q.a).length+String(q.miss?q.c:q.b).length>5?' long':''}">${q.miss?`${q.a} ${q.s} ${BX} = ${q.c}`:`${q.a} ${q.s} ${q.b} = ${BX}`}</div>
    ${showHint?(G.hint?`<div class="balls">${balls(q)}</div>`:`<button class="hint" data-hint>Pokaż kropki</button>`):''}</div>
-   <div class="opts">${q.opts.map(v=>`<button class="opt${q.rest?' word':''}" data-ans="${v}">${v}</button>`).join('')}</div>${msg}`}
+   <div class="opts">${q.opts.map(v=>`<button class="opt${q.rest?' rest':''}" data-ans="${v}">${RS(v)}</button>`).join('')}</div>${msg}`}
  else if(q.kind=='p'){
   const wordy=q.word||q.opts.some(o=>o.length>3);
   const cl=q.one||(wordy&&q.opts.length==3)?'opts one':'opts'+optCls(q.opts), oc=wordy?'opt word':'opt';
@@ -565,7 +566,7 @@ const PRAISE=['Brawo!','Super!','Świetnie!','Ekstra!','Tak jest!','Wspaniale!']
 function answer(btn){if(G.lock)return;G.lock=true;const q=G.list[G.i];
  let ok,right,wrongTxt;
  const bs=[...app.querySelectorAll('.opt')];
- if(q.kind=='m'){ok=btn.dataset.ans===String(q.ans);right=bs.find(b=>b.dataset.ans===String(q.ans));$('#box').textContent=q.ans;wrongTxt=`Prawie! Dobra odpowiedź to ${q.ans}.`}
+ if(q.kind=='m'){ok=btn.dataset.ans===String(q.ans);right=bs.find(b=>b.dataset.ans===String(q.ans));$('#box').innerHTML=RS(q.ans);if(q.rest)$('.ex').classList.add('long');wrongTxt=`Prawie! Dobra odpowiedź to ${q.ans}.`}
  else if(q.kind=='p'){ok=q.opts[+btn.dataset.ans]===q.ans;right=bs[q.opts.indexOf(q.ans)];
   const bx=$('#box');if(bx)bx.textContent=q.ans;
   if(q.after)$('#after').textContent=q.after;
