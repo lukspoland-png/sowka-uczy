@@ -316,6 +316,13 @@ const store={get(k,d){try{const v=localStorage.getItem('sowka-'+k);return v?JSON
  set(k,v){try{localStorage.setItem('sowka-'+k,JSON.stringify(v))}catch(e){}},
  del(k){try{localStorage.removeItem('sowka-'+k)}catch(e){}}};
 let cls=store.get('cls',0), stars=store.get('stars',{}), LOG=store.get('log',{}), DAYS=store.get('days',[]), AUTO=store.get('auto',false);
+if(!LOG||typeof LOG!='object'||Array.isArray(LOG))LOG={};
+/* v8: procent = najlepsza runda, ile dobrych z 10 (b). Stare dane (bez b) – szacunek: z gwiazdek albo z liczby dobrych odpowiedzi */
+for(const k in LOG){const L=LOG[k];if(!L||typeof L!='object'){delete LOG[k];continue}
+ L.n=+L.n||0;L.ok=Math.min(+L.ok||0,L.n);L.q=+L.q||0;L.last=+L.last||0;
+ if(typeof L.b!='number'||!(L.b>=0)){const st=stars[k]||0;L.b=Math.min(10,Math.max(st==3?9:st==2?7:st==1?5:0,L.q?Math.min(4,Math.round(10*L.ok/(L.n||1))):Math.min(L.ok,10)))}
+ L.b=Math.min(10,Math.max(0,Math.round(L.b)))}
+const pct=L=>10*L.b; // 1 dobra odpowiedź w rundzie = 10%
 let LVL=store.get('lvl',{});if(!LVL||typeof LVL!='object'||Array.isArray(LVL))LVL={};
 const lv=()=>[1,2,3].includes(LVL[cls])?LVL[cls]:2;
 let SUB='m', G=null, cardIx=0, cardCat=null, parentOk=false, gateQ=null, backTo='home';
@@ -374,7 +381,8 @@ if(NAT){voices();[600,1500,3000,6000].forEach(t=>setTimeout(voices,t))}
 else if(canSpeak)try{voices();speechSynthesis.addEventListener('voiceschanged',voices)}catch(e){}
 
 /* ---------- statystyki dla rodzica ---------- */
-function logAns(key,ok){const L=LOG[key]||(LOG[key]={n:0,ok:0,q:0,last:0});L.n++;if(ok)L.ok++;L.last=Date.now();
+function logAns(key,ok,rc){const L=LOG[key]||(LOG[key]={n:0,ok:0,q:0,last:0,b:0});L.n++;if(ok)L.ok++;L.last=Date.now();
+ L.b=Math.min(10,Math.max(L.b||0,rc||0)); // rc = dobre odpowiedzi w tej rundzie (także nieskończonej)
  const d=dayStr(new Date());if(!DAYS.includes(d)){DAYS.push(d);DAYS=DAYS.slice(-120);store.set('days',DAYS)}store.set('log',LOG)}
 function streak(){const s=new Set(DAYS);const d=new Date();if(!s.has(dayStr(d)))d.setDate(d.getDate()-1);let n=0;while(s.has(dayStr(d))){n++;d.setDate(d.getDate()-1)}return n}
 function topic(key){const[base,l]=key.split('@'),p=base.split('-'),c=p[0],lv=[1,3].includes(+l)?+l:2; // bez "@" = stare dane = średni
@@ -1035,7 +1043,7 @@ function typed(){if(!G||G.lock)return;const inp=$('#typeIn');if(!inp)return;cons
  G.lock=true;const q=G.list[G.i],ok=norm(v)==norm(q.w.en);inp.readOnly=true;inp.classList.add(ok?'good':'bad');
  const sb=app.querySelector('.tform button');if(sb)sb.disabled=true;if(VEN)speak(q.w.en);
  done(q,ok,`Prawie! Poprawnie: „${q.w.en}” – ${q.w.pl}.`)}
-function done(q,ok,wrongTxt){beep(ok);G.res[G.i]=ok;logAns(G.key,ok);
+function done(q,ok,wrongTxt){beep(ok);G.res[G.i]=ok;logAns(G.key,ok,G.res.filter(Boolean).length);
  const m=$('#msg');m.className='msg '+(ok?'g':'r');m.textContent=ok?pick(PRAISE):wrongTxt;
  const g=G;setTimeout(()=>{if(G!==g||g.off)return;G.i++;G.hint=false;G.i<G.list.length?question():finish()},ok?1200:(q.ui?3600:q.kind=='p'||q.mode=='type'?2800:2300))}
 
@@ -1058,21 +1066,23 @@ function gate(err){head('Dla rodzica',backTo);const a=r(6,9),b=r(6,9);gateQ=a*b;
  $('#gateIn').focus()}
 function pctColor(p){return p>=80?'var(--ok)':p>=60?'var(--acc)':'var(--bad)'}
 function parent(confirmReset){head('Dla rodzica',backTo);
- const rows=Object.entries(LOG).filter(([,L])=>L.n>0).map(([k,L])=>({k,...topic(k),...L,p:Math.round(100*L.ok/L.n)}));
+ const rows=Object.entries(LOG).filter(([,L])=>L.n>0).map(([k,L])=>({k,...topic(k),...L,p:pct(L)}));
  const all=rows.reduce((a,x)=>a+x.n,0),okAll=rows.reduce((a,x)=>a+x.ok,0),lastR=rows.reduce((a,x)=>!a||x.last>a.last?x:a,null);
  const when=lastR?new Date(lastR.last).toLocaleString('pl-PL',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'}):'—';
- /* „idzie dobrze” ≥ 80%, „do poćwiczenia” < 70%, oba tylko przy min. 3 odpowiedziach – temat nie trafi do obu list */
- const MIN=3,enough=rows.filter(x=>x.n>=MIN);
+ /* „idzie dobrze” ≥ 80%, „do poćwiczenia” < 70% (najlepsza runda) – temat nie trafi do obu list.
+    Do list tylko tematy z co najmniej 1 skończoną rundą (10 pytań, więc więcej niż dawne min. 3 odpowiedzi):
+    przerwana runda (np. 2 z 10) nie znaczy, że temat jest trudny. */
+ const enough=rows.filter(x=>x.q>=1);
  const label=x=>`${x.sec}: ${x.name} (kl. ${x.c}, ${LVN[x.lv].toLowerCase()})`;
  const best=enough.filter(x=>x.p>=80).sort((a,b)=>b.p-a.p||b.n-a.n).slice(0,3),weak=enough.filter(x=>x.p<70).sort((a,b)=>a.p-b.p||b.n-a.n).slice(0,3);
- const li=(a,none)=>a.length?`<ol>${a.map(x=>`<li>${label(x)} – <b>${x.p}%</b></li>`).join('')}</ol>`:`<p class="empty">${enough.length?none:'Jeszcze za mało zadań. Temat pojawi się tu po co najmniej '+MIN+' odpowiedziach.'}</p>`;
+ const li=(a,none)=>a.length?`<ol>${a.map(x=>`<li>${label(x)} – <b>${x.p}%</b> (${x.b}&nbsp;z&nbsp;10)</li>`).join('')}</ol>`:`<p class="empty">${enough.length?none:'Jeszcze za mało zadań. Temat pojawi się tu, gdy dziecko skończy całą rundę (10 pytań).'}</p>`;
  const secs=['Matematyka','Polski','Angielski','Inne'].map(s=>{const rs=rows.filter(x=>x.sec==s).sort((a,b)=>a.c-b.c||b.last-a.last);
-  return`<div class="panel"><h3>${s}</h3>${rs.length?rs.map(x=>`<div class="row"><div><b>${x.name}</b><br><small>klasa ${x.c} · ${LVI[x.lv]} ${LVN[x.lv].toLowerCase()} · ukończone quizy: ${x.q} · odpowiedzi: ${x.n}</small></div><div class="pc" style="color:${pctColor(x.p)}">${x.p}%</div><div class="bar"><i style="width:${x.p}%;background:${pctColor(x.p)}"></i></div></div>`).join(''):'<p class="empty">Jeszcze nic nie ćwiczono.</p>'}</div>`}).join('');
+  return`<div class="panel"><h3>${s}</h3>${rs.length?rs.map(x=>`<div class="row"><div><b>${x.name}</b><br><small>klasa ${x.c} · ${LVI[x.lv]} ${LVN[x.lv].toLowerCase()} · najlepiej: zrobione ${x.b}&nbsp;z&nbsp;10 · skończone rundy: ${x.q}</small></div><div class="pc" style="color:${pctColor(x.p)}">${x.p}%</div><div class="bar"><i style="width:${x.p}%;background:${pctColor(x.p)}"></i></div></div>`).join(''):'<p class="empty">Jeszcze nic nie ćwiczono.</p>'}</div>`}).join('');
  app.innerHTML=`<div class="kpis"><div class="kpi"><b>${streak()}</b><span>dni z rzędu</span></div><div class="kpi"><b>${all}</b><span>odpowiedzi</span></div>
-  <div class="kpi"><b>${all?Math.round(100*okAll/all)+'%':'—'}</b><span>dobrych odpowiedzi</span></div><div class="kpi"><b>${total()}</b><span>zdobytych gwiazdek</span></div></div>
+  <div class="kpi"><b>${okAll}</b><span>dobrych odpowiedzi</span></div><div class="kpi"><b>${total()}</b><span>zdobytych gwiazdek</span></div></div>
   <div class="panel" style="margin-top:12px"><b>Ostatnia aktywność:</b> ${when}${lastR?` – ${label(lastR)}`:''} · <b>dni ćwiczeń:</b> ${DAYS.length}</div>
-  <div class="two"><div class="panel"><h3>✅ Idzie dobrze</h3>${li(best,'Jeszcze żaden temat nie ma 80% dobrych odpowiedzi. Tak trzymać!')}</div><div class="panel"><h3>🔁 Do poćwiczenia</h3>${li(weak,'Nic nie wymaga powtórki – wszystkie tematy mają co najmniej 70%. 🎉')}</div></div>
-  <h2>Postępy w działach</h2><div class="two" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr))">${secs}</div>
+  <div class="two"><div class="panel"><h3>✅ Idzie dobrze</h3>${li(best,'Jeszcze żaden temat nie ma 8 z 10 (80%). Tak trzymać!')}</div><div class="panel"><h3>🔁 Do poćwiczenia</h3>${li(weak,'Nic nie wymaga powtórki – w każdym temacie jest co najmniej 7 z 10 (70%). 🎉')}</div></div>
+  <h2>Postępy w działach</h2><p class="intro" style="margin:0 0 10px">Procent = ile zadań z 10 dziecko zrobiło dobrze w najlepszej rundzie. Każda dobra odpowiedź to 10%, np. „zrobione 3 z 10” = 30%.</p><div class="two" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr))">${secs}</div>
   <h2>Ustawienia</h2><div class="panel"><label class="tog spk pl" style="border:0;padding:0"><input type="checkbox" id="auto" ${AUTO?'checked':''}> Czytaj polecenia automatycznie (głos polski)</label>
   ${voicePanel()}</div>
   <div class="links"><button class="lnk danger" data-reset>Wyzeruj postępy</button></div>
